@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — Synaptic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Bricolage+Grotesque:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F0E8;
+    --ink: #0E0D0B;
+    --rust: #C94B2A;
+    --warm-gray: #8C8880;
+    --accent-light: #F2E8D5;
+    --border: rgba(14,13,11,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--rust);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--rust);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    opacity: 0.6;
+    transition: width 0.3s, height 0.3s, opacity 0.2s;
+  }
+  .cursor-ring.expand { width: 60px; height: 60px; opacity: 0.3; }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 48px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(245,240,232,0.85);
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .logo-dot { width: 8px; height: 8px; background: var(--rust); border-radius: 50%; display: inline-block; }
+  .nav-tag { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--warm-gray); letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-cta {
+    font-size: 13px; font-weight: 600;
+    background: var(--ink); color: var(--cream);
+    padding: 10px 22px; border-radius: 100px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--rust); transform: scale(1.03); }
+
+  /* HERO */
+  .pricing-hero {
+    padding: 160px 48px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pricing-hero::before {
+    content: 'PRICING';
+    position: absolute;
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(80px, 14vw, 200px);
+    color: rgba(14,13,11,0.04);
+    letter-spacing: -4px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .section-tag::before, .section-tag::after {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--rust);
+    display: block;
+  }
+
+  .pricing-hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(44px, 5vw, 72px);
+    line-height: 1.06;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .pricing-hero h1 em { font-style: italic; color: var(--rust); }
+
+  .pricing-hero p {
+    font-size: 17px;
+    color: var(--warm-gray);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 500px;
+    margin: 0 auto 48px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  /* Toggle */
+  .billing-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 6px 6px 18px;
+    margin-bottom: 72px;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .toggle-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--warm-gray);
+  }
+  .toggle-label.active { color: var(--ink); font-weight: 500; }
+  .toggle-switch {
+    width: 44px; height: 24px;
+    background: var(--ink);
+    border-radius: 100px;
+    position: relative;
+    cursor: none;
+    transition: background 0.3s;
+    border: none;
+    outline: none;
+  }
+  .toggle-switch.annual { background: var(--rust); }
+  .toggle-knob {
+    position: absolute;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: left 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .toggle-switch.annual .toggle-knob { left: 23px; }
+  .save-badge {
+    background: var(--rust);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    border-radius: 100px;
+  }
+
+  /* PRICING CARDS */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    overflow: hidden;
+    animation: fadeUp 0.9s 0.5s ease both;
+  }
+
+  .plan-card {
+    background: var(--cream);
+    padding: 48px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.3s;
+  }
+  .plan-card:hover { background: var(--accent-light); }
+
+  .plan-card.featured {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .plan-card.featured:hover { background: #1a1714; }
+
+  .plan-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 24px;
+  }
+  .plan-card.featured .plan-tag { color: rgba(255,255,255,0.4); }
+
+  .popular-badge {
+    display: inline-block;
+    background: var(--rust);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+
+  .plan-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 32px;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .plan-desc {
+    font-size: 14px;
+    color: var(--warm-gray);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+  .plan-card.featured .plan-desc { color: rgba(255,255,255,0.45); }
+
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .price-currency {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    color: var(--warm-gray);
+    margin-top: 6px;
+  }
+  .plan-card.featured .price-currency { color: rgba(255,255,255,0.4); }
+
+  .price-amount {
+    font-family: 'Instrument Serif', serif;
+    font-size: 64px;
+    letter-spacing: -3px;
+    line-height: 1;
+  }
+  .price-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--warm-gray);
+  }
+  .plan-card.featured .price-period { color: rgba(255,255,255,0.4); }
+
+  .price-annual {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--warm-gray);
+    margin-bottom: 32px;
+    min-height: 18px;
+  }
+  .plan-card.featured .price-annual { color: rgba(255,255,255,0.35); }
+  .price-annual.saving { color: #2A7A4B; }
+  .plan-card.featured .price-annual.saving { color: #5CC87A; }
+
+  .plan-cta {
+    display: block;
+    text-align: center;
+    padding: 14px 24px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    margin-bottom: 36px;
+    cursor: none;
+    border: none;
+    font-family: 'Bricolage Grotesque', sans-serif;
+  }
+  .plan-cta-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+  }
+  .plan-cta-outline:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--cream);
+    transform: translateY(-2px);
+  }
+  .plan-cta-filled {
+    background: var(--rust);
+    color: white;
+    border: 1.5px solid var(--rust);
+  }
+  .plan-cta-filled:hover {
+    background: #B03D20;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(201,75,42,0.4);
+  }
+  .plan-cta-light {
+    background: white;
+    color: var(--ink);
+    border: 1.5px solid white;
+  }
+  .plan-cta-light:hover {
+    background: var(--cream);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,255,255,0.2);
+  }
+
+  /* Divider in card */
+  .card-divider {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 28px;
+  }
+  .plan-card.featured .card-divider { background: rgba(255,255,255,0.08); }
+
+  .features-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 16px;
+  }
+  .plan-card.featured .features-label { color: rgba(255,255,255,0.3); }
+
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .plan-card.featured .feature-item { color: rgba(255,255,255,0.75); }
+
+  .feature-check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: rgba(42,122,75,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 10px;
+  }
+  .plan-card.featured .feature-check { background: rgba(92,200,122,0.15); }
+  .feature-check-rust {
+    background: rgba(201,75,42,0.12);
+  }
+
+  .feature-item.dimmed { color: var(--warm-gray); }
+  .plan-card.featured .feature-item.dimmed { color: rgba(255,255,255,0.25); }
+
+  /* FAQ */
+  .faq {
+    padding: 120px 48px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .faq-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+  .faq-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(36px, 4vw, 52px);
+    letter-spacing: -1.5px;
+    margin-top: 16px;
+  }
+  .faq-header h2 em { font-style: italic; color: var(--rust); }
+
+  .faq-item {
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+  }
+  .faq-item:last-child { border-bottom: 1px solid var(--border); }
+
+  .faq-q {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    cursor: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    user-select: none;
+  }
+  .faq-toggle {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    color: var(--warm-gray);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .faq-item.open .faq-toggle {
+    transform: rotate(45deg);
+    border-color: var(--rust);
+    color: var(--rust);
+  }
+
+  .faq-a {
+    font-size: 15px;
+    color: var(--warm-gray);
+    font-weight: 300;
+    line-height: 1.7;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding-top 0.3s;
+  }
+  .faq-item.open .faq-a {
+    max-height: 300px;
+    padding-top: 16px;
+  }
+
+  /* CTA bottom */
+  .bottom-cta {
+    background: var(--ink);
+    padding: 100px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .bottom-cta::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,75,42,0.2) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+  .bottom-cta h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    color: white;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .bottom-cta h2 em { font-style: italic; color: var(--rust); }
+  .bottom-cta p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 36px;
+    font-weight: 300;
+    position: relative;
+  }
+  .bottom-cta .plan-cta-filled {
+    display: inline-block;
+    padding: 16px 36px;
+    font-size: 15px;
+    position: relative;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .footer-copy { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--warm-gray); letter-spacing: 0.05em; }
+  .footer-links { display: flex; gap: 28px; }
+  .footer-links a { font-size: 13px; color: var(--warm-gray); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--ink); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .pricing-hero { padding: 120px 24px 60px; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 420px; }
+    .faq { padding: 80px 24px; }
+    .bottom-cta { padding: 80px 24px; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="index.html" class="logo"><span class="logo-dot"></span>Synaptic</a>
+  <span class="nav-tag">Pricing</span>
+  <a href="index.html#waitlist" class="nav-cta">Join Waitlist</a>
+</nav>
+
+<!-- HERO -->
+<section class="pricing-hero">
+  <div class="section-tag">Simple pricing</div>
+  <h1>Pay for what you<br><em>actually use.</em></h1>
+  <p>Start free. Upgrade when you're ready. No hidden fees, no surprise bills. Cancel any time.</p>
+
+  <!-- Billing toggle -->
+  <div class="billing-toggle">
+    <span class="toggle-label active" id="monthly-label">Monthly</span>
+    <button class="toggle-switch" id="billingToggle" onclick="toggleBilling()">
+      <div class="toggle-knob"></div>
+    </button>
+    <span class="toggle-label" id="annual-label">Annual</span>
+    <span class="save-badge">Save 20%</span>
+  </div>
+
+  <!-- PRICING CARDS -->
+  <div class="pricing-grid">
+
+    <!-- FREE -->
+    <div class="plan-card">
+      <div class="plan-tag">For individuals</div>
+      <div class="plan-name">Free</div>
+      <p class="plan-desc">Get started and explore what Synaptic can do. No credit card required.</p>
+      <div class="plan-price">
+        <span class="price-currency">$</span>
+        <span class="price-amount">0</span>
+        <span class="price-period">/mo</span>
+      </div>
+      <div class="price-annual">&nbsp;</div>
+      <button class="plan-cta plan-cta-outline" onclick="window.location='index.html#waitlist'">Get started free</button>
+      <div class="card-divider"></div>
+      <div class="features-label">What's included</div>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-check">✓</span>5 active automations</li>
+        <li class="feature-item"><span class="feature-check">✓</span>100 automation runs/month</li>
+        <li class="feature-item"><span class="feature-check">✓</span>3 app integrations</li>
+        <li class="feature-item"><span class="feature-check">✓</span>Basic workflow templates</li>
+        <li class="feature-item"><span class="feature-check">✓</span>Community support</li>
+        <li class="feature-item dimmed"><span class="feature-check" style="opacity:0.3">—</span>AI reasoning engine</li>
+        <li class="feature-item dimmed"><span class="feature-check" style="opacity:0.3">—</span>Human-in-the-loop</li>
+        <li class="feature-item dimmed"><span class="feature-check" style="opacity:0.3">—</span>Analytics dashboard</li>
+      </ul>
+    </div>
+
+    <!-- PRO (featured) -->
+    <div class="plan-card featured">
+      <div class="popular-badge">Most Popular</div>
+      <div class="plan-tag">For growing teams</div>
+      <div class="plan-name">Pro</div>
+      <p class="plan-desc">Everything you need to automate your entire business operation end to end.</p>
+      <div class="plan-price">
+        <span class="price-currency" style="color:rgba(255,255,255,0.4)">$</span>
+        <span class="price-amount" id="pro-price">79</span>
+        <span class="price-period">/mo</span>
+      </div>
+      <div class="price-annual" id="pro-annual">&nbsp;</div>
+      <button class="plan-cta plan-cta-filled" onclick="window.location='index.html#waitlist'">Join waitlist — get 30% off →</button>
+      <div class="card-divider"></div>
+      <div class="features-label">Everything in Free, plus</div>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>Unlimited automations</li>
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>5,000 runs/month</li>
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>Unlimited integrations</li>
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>Full AI reasoning engine</li>
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>Human-in-the-loop approvals</li>
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>Analytics dashboard</li>
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>Priority email support</li>
+        <li class="feature-item"><span class="feature-check feature-check-rust" style="background:rgba(201,75,42,0.25)">✓</span>5 team seats</li>
+      </ul>
+    </div>
+
+    <!-- ENTERPRISE -->
+    <div class="plan-card">
+      <div class="plan-tag">For large teams</div>
+      <div class="plan-name">Enterprise</div>
+      <p class="plan-desc">Custom workflows, dedicated support, and enterprise-grade security for your org.</p>
+      <div class="plan-price">
+        <span class="price-amount" style="font-size:48px; letter-spacing:-2px">Custom</span>
+      </div>
+      <div class="price-annual">Billed annually</div>
+      <button class="plan-cta plan-cta-outline" onclick="window.location='mailto:hello@synaptic.ai'">Talk to us →</button>
+      <div class="card-divider"></div>
+      <div class="features-label">Everything in Pro, plus</div>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-check">✓</span>Unlimited runs</li>
+        <li class="feature-item"><span class="feature-check">✓</span>Unlimited team seats</li>
+        <li class="feature-item"><span class="feature-check">✓</span>SSO / SAML login</li>
+        <li class="feature-item"><span class="feature-check">✓</span>On-premise deployment</li>
+        <li class="feature-item"><span class="feature-check">✓</span>SOC 2 Type II</li>
+        <li class="feature-item"><span class="feature-check">✓</span>Custom integrations</li>
+        <li class="feature-item"><span class="feature-check">✓</span>Dedicated account manager</li>
+        <li class="feature-item"><span class="feature-check">✓</span>SLA guarantee</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq reveal">
+  <div class="faq-header">
+    <div class="section-tag">FAQ</div>
+    <h2>Questions <em>answered.</em></h2>
+  </div>
+
+  <div class="faq-item" onclick="toggleFaq(this)">
+    <div class="faq-q">Can I switch plans at any time? <span class="faq-toggle">+</span></div>
+    <div class="faq-a">Yes — upgrade or downgrade any time. If you upgrade mid-cycle, you'll only be charged the difference. Downgrades take effect at the end of your billing period.</div>
+  </div>
+
+  <div class="faq-item" onclick="toggleFaq(this)">
+    <div class="faq-q">What counts as an automation run? <span class="faq-toggle">+</span></div>
+    <div class="faq-a">One run is one execution of a workflow — from trigger to completion. If a workflow has 10 steps and runs once, that counts as 1 run, not 10. We don't charge per step.</div>
+  </div>
+
+  <div class="faq-item" onclick="toggleFaq(this)">
+    <div class="faq-q">Do I need a credit card for the free plan? <span class="faq-toggle">+</span></div>
+    <div class="faq-a">No. The free plan is completely free — no credit card required, no trial period. You can use it as long as you want and upgrade when you're ready.</div>
+  </div>
+
+  <div class="faq-item" onclick="toggleFaq(this)">
+    <div class="faq-q">What happens if I go over my run limit? <span class="faq-toggle">+</span></div>
+    <div class="faq-a">We'll notify you when you're approaching your limit. We won't cut off your automations mid-run. You can upgrade instantly or purchase a one-time top-up. We'll never surprise you with an unexpected bill.</div>
+  </div>
+
+  <div class="faq-item" onclick="toggleFaq(this)">
+    <div class="faq-q">Is there a founding member discount? <span class="faq-toggle">+</span></div>
+    <div class="faq-a">Yes! Everyone who joins the waitlist before we launch gets 30% off Pro — locked in for life. That's our way of thanking early believers who help shape what Synaptic becomes.</div>
+  </div>
+
+  <div class="faq-item" onclick="toggleFaq(this)">
+    <div class="faq-q">Can I cancel any time? <span class="faq-toggle">+</span></div>
+    <div class="faq-a">Absolutely. No lock-in, no cancellation fees. Cancel from your dashboard in two clicks. Your automations keep running until the end of your paid period.</div>
+  </div>
+</section>
+
+<!-- BOTTOM CTA -->
+<section class="bottom-cta reveal">
+  <h2>Still unsure? Start<br><em>for free.</em></h2>
+  <p>No credit card. No commitment. Just automation that works.</p>
+  <button class="plan-cta plan-cta-filled" onclick="window.location='index.html#waitlist'">Join the waitlist →</button>
+</section>
+
+<footer>
+  <div class="footer-logo"><span class="logo-dot"></span>Synaptic</div>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="mailto:hello@synaptic.ai">Contact</a>
+  </div>
+  <div class="footer-copy">© 2025 Synaptic AI, Inc.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('expand'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
+  });
+
+  // Billing toggle
+  let isAnnual = false;
+  const prices = { pro: { monthly: 79, annual: 63 } };
+
+  function toggleBilling() {
+    isAnnual = !isAnnual;
+    const toggle = document.getElementById('billingToggle');
+    const mLabel = document.getElementById('monthly-label');
+    const aLabel = document.getElementById('annual-label');
+    const proPrice = document.getElementById('pro-price');
+    const proAnnual = document.getElementById('pro-annual');
+
+    toggle.classList.toggle('annual', isAnnual);
+    mLabel.classList.toggle('active', !isAnnual);
+    aLabel.classList.toggle('active', isAnnual);
+
+    if (isAnnual) {
+      proPrice.textContent = prices.pro.annual;
+      proAnnual.textContent = `$${prices.pro.annual * 12}/yr — you save $${(prices.pro.monthly - prices.pro.annual) * 12}`;
+      proAnnual.classList.add('saving');
+    } else {
+      proPrice.textContent = prices.pro.monthly;
+      proAnnual.textContent = '\u00a0';
+      proAnnual.classList.remove('saving');
+    }
+  }
+
+  // FAQ accordion
+  function toggleFaq(item) {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Scroll reveals
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
